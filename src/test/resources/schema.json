@@ -1,0 +1,118 @@
+{
+  "auth": {
+    "builtin": true,
+    "providers": [
+      "password"
+    ]
+  },
+  "tables": {
+    "items": {
+      "columns": {
+        "title": {
+          "type": "text"
+        },
+        "n": {
+          "type": "integer"
+        },
+        "score": {
+          "type": "number"
+        },
+        "active": {
+          "type": "boolean",
+          "default": false
+        },
+        "created": {
+          "type": "timestamp",
+          "default": "now"
+        },
+        "uid": {
+          "type": "uuid",
+          "default": "random"
+        },
+        "meta": {
+          "type": "json",
+          "optional": true,
+          "default": null
+        },
+        "v": {
+          "type": "vector",
+          "dimensions": 3
+        }
+      },
+      "indexes": [
+        [
+          "title",
+          "n"
+        ]
+      ],
+      "vectorIndexes": [
+        {
+          "column": "v",
+          "metric": "cosine"
+        }
+      ],
+      "rules": {
+        "read": {
+          "any": [
+            {
+              "public": true
+            },
+            {
+              "role": "editor"
+            }
+          ]
+        },
+        "insert": {
+          "signedIn": true
+        },
+        "update": {
+          "all": [
+            {
+              "owner": "uid"
+            },
+            {
+              "where": {
+                "active": true
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "storage": {
+    "files": {
+      "maxBytes": 32,
+      "types": [
+        "image/png"
+      ],
+      "rules": {
+        "read": {
+          "public": true
+        },
+        "delete": {
+          "owner": true
+        }
+      }
+    }
+  },
+  "guardrails": {
+    "maxRowsPerWrite": 4,
+    "blockUnfilteredDelete": false
+  },
+  "webhooks": {
+    "change": {
+      "table": "items",
+      "events": [
+        "insert"
+      ],
+      "url": "https://example.invalid"
+    }
+  },
+  "crons": {
+    "daily": {
+      "schedule": "@daily",
+      "url": "https://example.invalid"
+    }
+  }
+}
